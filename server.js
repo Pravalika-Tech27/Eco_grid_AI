@@ -213,10 +213,14 @@ app.post('/api/bins/simulate-fill', (req, res) => {
 });
 
 // Start listening
-app.listen(PORT, () => {
-  console.log(`=================================================`);
-  console.log(` EcoGrid AI (HerSafety) Server Running!`);
-  console.log(` URL: http://localhost:${PORT}`);
-  console.log(` Mode: ${process.env.GEMINI_API_KEY ? 'Gemini AI Connected' : 'Simulated Local AI Fallback'}`);
-  console.log(`=================================================`);
-});
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, () => {
+    console.log(`=================================================`);
+    console.log(` EcoGrid AI (HerSafety) Server Running!`);
+    console.log(` URL: http://localhost:${PORT}`);
+    console.log(` Mode: ${process.env.GEMINI_API_KEY ? 'Gemini AI Connected' : 'Simulated Local AI Fallback'}`);
+    console.log(`=================================================`);
+  });
+}
+
+module.exports = app;
