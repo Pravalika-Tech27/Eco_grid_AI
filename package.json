@@ -1,0 +1,23 @@
+{
+  "name": "ecogrid-ai",
+  "version": "1.0.0",
+  "description": "EcoGrid AI (HerSafety) - Intelligent Smart Urban Waste Management System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "dotenv": "^16.4.5"
+  },
+  "keywords": [
+    "hackathon",
+    "waste-management",
+    "ai",
+    "iot",
+    "smart-city"
+  ],
+  "author": "EcoGrid AI Team",
+  "license": "MIT"
+}

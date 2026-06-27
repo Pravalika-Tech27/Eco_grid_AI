@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoGrid AI – Smart Waste Management Platform</title>
+  
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- LeafletJS Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+     
+  <!-- FontAwesome Icons for aesthetics -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Style Rules -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Background Animated Gradients -->
+  <div class="background-radial-glow glow-1"></div>
+  <div class="background-radial-glow glow-2"></div>
+
+  <!-- Main Grid Wrapper -->
+  <main class="app-container">
+    
+    <!-- 1. LOGIN SCREEN -->
+    <section id="login-view" class="view-panel active">
+      <div class="login-card-wrapper">
+        <div class="login-branding">
+          <div class="logo-box">
+            <i class="fa-solid fa-leaf text-emerald"></i>
+          </div>
+          <h1>EcoGrid <span class="text-emerald">AI</span></h1>
+          <p class="subtitle">HerSafety Smart Urban Waste Platform</p>
+        </div>
+        
+        <form id="login-form" class="form-grid">
+          <div class="input-group">
+            <label for="login-email">Email Address</label>
+            <div class="input-wrapper">
+              <i class="fa-regular fa-envelope"></i>
+              <input type="email" id="login-email" required placeholder="name@example.com" value="citizen@ecogrid.ai">
+            </div>
+          </div>
+          
+          <div class="input-group">
+            <label for="login-password">Password</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="login-password" required placeholder="••••••••" value="user123">
+            </div>
+          </div>
+
+          <div class="demo-logins">
+            <span class="demo-pill" onclick="setDemoCredentials('citizen@ecogrid.ai', 'user123')">Citizen Account</span>
+            <span class="demo-pill" onclick="setDemoCredentials('admin@ecogrid.ai', 'admin')">Municipal Admin</span>
+          </div>
+          
+          <button type="submit" class="btn btn-primary">
+            <span>Access Platform</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. CITIZEN VIEW -->
+    <section id="citizen-view" class="view-panel">
+      <!-- Navbar -->
+      <header class="app-header">
+        <div class="brand">
+          <i class="fa-solid fa-leaf text-emerald"></i>
+          <h2>EcoGrid <span class="text-emerald font-weight-light">Citizen</span></h2>
+        </div>
+        <div class="user-meta">
+          <div class="points-badge">
+            <i class="fa-solid fa-crown text-yellow"></i>
+            <span id="citizen-points-val">150</span> EcoCoins
+          </div>
+          <button class="btn btn-icon" onclick="logout()" title="Logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Citizen Content Grid -->
+      <div class="view-grid">
+        <!-- Report Column -->
+        <div class="card glass-card span-col-6">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-camera text-emerald"></i> Snap & Segregate Waste</h3>
+            <p>Upload a photo of waste to receive real-time classification and earn Green Points.</p>
+          </div>
+          <div class="card-body">
+            <form id="report-waste-form" class="form-grid">
+              <div class="file-uploader" id="dropzone">
+                <input type="file" id="waste-image-input" accept="image/*" style="display: none;">
+                <div class="uploader-prompt" onclick="document.getElementById('waste-image-input').click()">
+                  <i class="fa-solid fa-cloud-arrow-up uploader-icon"></i>
+                  <p class="uploader-title">Drag photo here or click to browse</p>
+                  <p class="uploader-desc">Supports PNG, JPG (Max 5MB)</p>
+                </div>
+                <div class="image-preview-container" style="display: none;">
+                  <img id="image-preview" src="#" alt="Waste Preview">
+                  <button type="button" class="btn btn-danger btn-sm remove-preview-btn" onclick="clearImagePreview()">
+                    <i class="fa-solid fa-trash"></i> Remove
+                  </button>
+                </div>
+              </div>
+
+              <!-- GPS Info -->
+              <div class="gps-coordinates-container">
+                <i class="fa-solid fa-location-dot text-emerald"></i>
+                <div>
+                  <label>Current Location Coordinates</label>
+                  <span id="gps-status">Fetching auto-geolocation...</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary full-width" id="submit-report-btn" disabled>
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Classify Waste with AI
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Leaderboard & Rewards Column -->
+        <div class="span-col-6 flex-column gap-lg">
+          <!-- Stats Cards -->
+          <div class="stats-row">
+            <div class="card glass-card flex-1">
+              <div class="stat-icon-wrapper organic">
+                <i class="fa-solid fa-recycle"></i>
+              </div>
+              <div class="stat-details">
+                <span class="stat-label">Total Recycled</span>
+                <span class="stat-number">24.5 kg</span>
+              </div>
+            </div>
+            <div class="card glass-card flex-1">
+              <div class="stat-icon-wrapper hazardous">
+                <i class="fa-solid fa-leaf"></i>
+              </div>
+              <div class="stat-details">
+                <span class="stat-label">CO₂ Offsets</span>
+                <span class="stat-number">12.8 kg</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rewards Grid -->
+          <div class="card glass-card">
+            <div class="card-header flex-row space-between">
+              <h3><i class="fa-solid fa-gift text-emerald"></i> Redeem EcoCoins</h3>
+              <span class="view-all">Redeemable Rewards</span>
+            </div>
+            <div class="card-body">
+              <div class="rewards-grid">
+                <div class="reward-item">
+                  <div class="reward-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                  <div class="reward-info">
+                    <h4>Free Eco Cafe Coffee</h4>
+                    <p>Cost: 100 EcoCoins</p>
+                  </div>
+                  <button class="btn btn-sm btn-outline" onclick="redeemReward(100, 'Free Coffee Coupon')">Redeem</button>
+                </div>
+                <div class="reward-item">
+                  <div class="reward-icon"><i class="fa-solid fa-bus"></i></div>
+                  <div class="reward-info">
+                    <h4>Metro Transit Pass (1 Day)</h4>
+                    <p>Cost: 250 EcoCoins</p>
+                  </div>
+                  <button class="btn btn-sm btn-outline" onclick="redeemReward(250, 'Transit Pass Coupon')">Redeem</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MUNICIPAL ADMIN VIEW -->
+    <section id="admin-view" class="view-panel">
+      <!-- Navbar -->
+      <header class="app-header">
+        <div class="brand">
+          <i class="fa-solid fa-leaf text-emerald"></i>
+          <h2>EcoGrid <span class="text-emerald font-weight-light">Municipal Console</span></h2>
+        </div>
+        <div class="user-meta">
+          <span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> Ward Officer</span>
+          <button class="btn btn-icon" onclick="logout()" title="Logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Admin Grid Layout -->
+      <div class="view-grid">
+        <!-- Left: Dynamic Smart Map Panel -->
+        <div class="card glass-card span-col-8 relative-box flex-column map-card-height">
+          <div class="card-header flex-row space-between items-center map-header">
+            <div>
+              <h3><i class="fa-solid fa-map-location-dot text-emerald"></i> Live Smart City Grid Map</h3>
+              <p class="margin-none">Tracking reported hotspots and smart bin levels.</p>
+            </div>
+            <div class="map-controls">
+              <button class="btn btn-sm btn-primary" onclick="triggerRouteOptimization()">
+                <i class="fa-solid fa-route"></i> Optimize Dispatch Routes
+              </button>
+            </div>
+          </div>
+          <div id="map-container" class="map-frame"></div>
+        </div>
+
+        <!-- Right: Active Telemetry & Dispatch Stats -->
+        <div class="span-col-4 flex-column gap-lg">
+          <!-- Counters -->
+          <div class="stats-grid-2">
+            <div class="card glass-card stat-metric">
+              <span class="metric-label">Active Alerts</span>
+              <span class="metric-number text-orange" id="alert-counter-val">1</span>
+            </div>
+            <div class="card glass-card stat-metric">
+              <span class="metric-label">Unresolved Reports</span>
+              <span class="metric-number text-emerald" id="report-counter-val">2</span>
+            </div>
+          </div>
+
+          <!-- Smart Bin Status Cards -->
+          <div class="card glass-card flex-1 flex-column scrollable-box">
+            <div class="card-header flex-row space-between items-center">
+              <h3><i class="fa-solid fa-network-wired text-emerald"></i> IoT Smart Bin Network</h3>
+              <button class="btn btn-xs btn-outline" onclick="fetchSmartBinStatus()" title="Refresh Levels">
+                <i class="fa-solid fa-arrows-rotate"></i>
+              </button>
+            </div>
+            <div class="card-body padding-none">
+              <div class="smart-bins-list" id="smart-bins-container">
+                <!-- Dynamic Smart Bin cards populate here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 4. AI SEGREGATION MODAL -->
+  <div class="modal-overlay" id="ai-modal">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-wand-magic-sparkles text-emerald"></i> EcoGrid AI Analyzer</h2>
+        <button class="close-modal-btn" onclick="closeAIModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="ai-classification-box">
+          <div class="classification-tag" id="ai-tag">Recyclable</div>
+          <div class="confidence-meter">
+            <span>Confidence Accuracy:</span>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="ai-confidence-bar" style="width: 90%;"></div>
+            </div>
+            <span id="ai-confidence-text">90%</span>
+          </div>
+        </div>
+
+        <div class="ai-instructions-card">
+          <h4>💡 Proper Disposal Instruction:</h4>
+          <p id="ai-instructions-text">Wash residual plastic materials and deposit into the Blue Bin.</p>
+        </div>
+
+        <div class="rewards-notification">
+          <i class="fa-solid fa-gift text-yellow"></i>
+          <span>EcoReward: **+50 EcoCoins** added to your citizen balance.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeAIModal()">Done, Thank you!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeafletJS Library -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+     
+  <!-- Client Web Logic -->
+  <script src="js/app.js"></script>
+</body>
+</html>
